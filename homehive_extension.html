@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomeHive — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface2: #f0f3f7;
+      --border: #e2e8f0;
+      --text: #1a202c;
+      --text2: #4a5568;
+      --text3: #718096;
+      --accent: #0d9488;
+      --accent-light: #ccfbf1;
+      --accent-dark: #0f766e;
+      --warn: #f59e0b;
+      --warn-light: #fef3c7;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --success: #22c55e;
+      --success-light: #dcfce7;
+      --info: #3b82f6;
+      --info-light: #dbeafe;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.07), 0 4px 6px rgba(0,0,0,.05);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      width: 240px; height: 100vh;
+      background: var(--text);
+      display: flex; flex-direction: column;
+      padding: 0;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-logo h1 {
+      font-size: 1.25rem; font-weight: 700;
+      color: #fff; letter-spacing: -.3px;
+    }
+    .sidebar-logo span {
+      font-size: .75rem; color: var(--accent);
+      font-weight: 500; letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      flex: 1; padding: 16px 12px;
+      display: flex; flex-direction: column; gap: 2px;
+      overflow-y: auto;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      color: rgba(255,255,255,.55);
+      font-size: .9rem; font-weight: 500;
+      cursor: pointer; transition: all .15s;
+      border: none; background: transparent; width: 100%;
+      text-align: left;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.85); }
+    .nav-item.active { background: var(--accent); color: #fff; }
+    .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-footer p { font-size: .75rem; color: rgba(255,255,255,.3); }
+
+    /* ── MAIN ── */
+    .main {
+      margin-left: 240px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+    .conn-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .8rem; font-weight: 500;
+      padding: 5px 12px; border-radius: 20px;
+      background: var(--success-light); color: #166534;
+    }
+    .conn-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .date-badge {
+      font-size: .82rem; color: var(--text3);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .content { padding: 28px 32px; }
+
+    /* ── TAB CONTENT ── */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: box-shadow .2s;
+    }
+    .stat-card:hover { box-shadow: var(--shadow-md); }
+    .stat-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .stat-icon.teal  { background: var(--accent-light); }
+    .stat-icon.amber { background: var(--warn-light); }
+    .stat-icon.blue  { background: var(--info-light); }
+    .stat-icon.green { background: var(--success-light); }
+    .stat-delta {
+      font-size: .75rem; font-weight: 600;
+      padding: 3px 8px; border-radius: 20px;
+      background: var(--success-light); color: #166534;
+    }
+    .stat-number { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .stat-label { font-size: .82rem; color: var(--text3); margin-top: 4px; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    .section-title { font-size: 1rem; font-weight: 600; color: var(--text); }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: box-shadow .2s, transform .2s;
+    }
+    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+    .card-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .card-id {
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem; font-weight: 500;
+      color: var(--text3);
+    }
+    .card-title { font-size: .95rem; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+    .card-meta {
+      display: flex; flex-direction: column; gap: 7px;
+      margin-bottom: 14px;
+    }
+    .meta-row {
+      display: flex; gap: 8px; align-items: baseline;
+      font-size: .84rem;
+    }
+    .meta-label { color: var(--text3); min-width: 70px; font-weight: 500; }
+    .meta-value { color: var(--text2); }
+
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: .75rem; font-weight: 600;
+    }
+    .badge-p1 { background: var(--danger-light); color: #991b1b; }
+    .badge-p2 { background: var(--warn-light); color: #92400e; }
+    .badge-open { background: var(--danger-light); color: #991b1b; }
+    .badge-inprogress { background: var(--warn-light); color: #92400e; }
+    .badge-resolved { background: var(--success-light); color: #166534; }
+    .badge-active { background: var(--accent-light); color: #0f766e; }
+    .badge-closed { background: var(--surface2); color: var(--text3); }
+    .badge-planned { background: var(--info-light); color: #1e40af; }
+    .badge-ongoing { background: var(--accent-light); color: #0f766e; }
+    .badge-completed { background: var(--success-light); color: #166534; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: var(--radius-xs);
+      font-size: .82rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn:hover { filter: brightness(.92); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warn    { background: var(--warn); color: #fff; }
+    .btn-danger  { background: var(--danger); color: #fff; }
+    .btn-ghost   {
+      background: transparent; color: var(--text2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface2); filter: none; }
+
+    .btn-sm { padding: 5px 10px; font-size: .78rem; }
+
+    /* ── SEARCH ── */
+    .search-row {
+      display: flex; gap: 12px; align-items: center;
+      margin-bottom: 20px;
+    }
+    .search-input {
+      flex: 1; padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: .88rem; background: var(--surface);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13,148,136,.1);
+    }
+
+    /* ── POLL BARS ── */
+    .poll-option-row {
+      margin-bottom: 10px;
+    }
+    .poll-option-label {
+      display: flex; justify-content: space-between;
+      font-size: .83rem; color: var(--text2);
+      margin-bottom: 4px; font-weight: 500;
+    }
+    .poll-bar-bg {
+      height: 6px; background: var(--surface2);
+      border-radius: 10px; overflow: hidden;
+    }
+    .poll-bar-fill {
+      height: 100%; background: var(--accent);
+      border-radius: 10px;
+      transition: width .5s ease;
+    }
+
+    /* ── MODAL ── */
+    .modal {
+      display: none; position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15,23,42,.55);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px 28px 24px;
+      width: 480px; max-width: 92vw;
+      max-height: 85vh; overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp .2s ease;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .modal-title {
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--text); margin-bottom: 20px;
+    }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block; font-size: .83rem;
+      font-weight: 600; color: var(--text2);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      font-size: .88rem; color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13,148,136,.1);
+    }
+    .form-textarea { resize: vertical; min-height: 88px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+    /* ── TOAST ── */
+    #toastContainer {
+      position: fixed; top: 20px; right: 20px;
+      display: flex; flex-direction: column; gap: 8px;
+      z-index: 999;
+    }
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border-radius: var(--radius-sm);
+      background: var(--text); color: #fff;
+      font-size: .85rem; font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn .25s ease;
+      min-width: 240px;
+    }
+    .toast.success { background: #166534; border-left: 3px solid var(--success); }
+    .toast.error   { background: #991b1b; border-left: 3px solid var(--danger); }
+    .toast.info    { background: #1e40af; border-left: 3px solid var(--info); }
+    @keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:none} }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align: center; padding: 60px 20px; color: var(--text3); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: .4; }
+    .empty p { font-size: .9rem; }
+
+    /* ── DASHBOARD OVERVIEW ── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .overview-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .overview-card h3 {
+      font-size: .9rem; font-weight: 600;
+      color: var(--text); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .overview-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .86rem;
+    }
+    .overview-row:last-child { border-bottom: none; }
+    .overview-row-title { color: var(--text2); font-weight: 500; }
+    .overview-row-meta { color: var(--text3); font-size: .8rem; margin-top: 2px; }
+
+    /* ── SETTINGS ── */
+    .settings-section {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .settings-section h3 {
+      font-size: .95rem; font-weight: 600;
+      color: var(--text); margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .content { padding: 20px 16px; }
+      .topbar { padding: 14px 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>🏠 HomeHive</h1>
+    <span>Admin Dashboard</span>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-tab="dashboard"><span class="icon">📊</span> Overview</button>
+    <button class="nav-item" data-tab="tickets"><span class="icon">🎫</span> Tickets</button>
+    <button class="nav-item" data-tab="polls"><span class="icon">🗳️</span> Polls</button>
+    <button class="nav-item" data-tab="events"><span class="icon">📅</span> Events</button>
+    <button class="nav-item" data-tab="users"><span class="icon">👥</span> Users</button>
+    <button class="nav-item" data-tab="settings"><span class="icon">⚙️</span> Settings</button>
+  </nav>
+  <div class="sidebar-footer">
+    <p>HomeHive v1.0 — SheBuilds</p>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="pageTitle">Overview</div>
+    <div class="topbar-right">
+      <div class="conn-badge">
+        <div class="conn-dot"></div>
+        Live
+      </div>
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD TAB ── -->
+    <div id="dashboard" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon teal">🎫</div>
+            <span class="stat-delta" id="deltaTickets">+2 today</span>
+          </div>
+          <div class="stat-number" id="totalTickets">0</div>
+          <div class="stat-label">Total Tickets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon amber">🚨</div>
+          </div>
+          <div class="stat-number" id="urgentTickets">0</div>
+          <div class="stat-label">Urgent (P1)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon blue">🗳️</div>
+          </div>
+          <div class="stat-number" id="activePolls">0</div>
+          <div class="stat-label">Active Polls</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="stat-icon green">👥</div>
+          </div>
+          <div class="stat-number" id="totalUsers">0</div>
+          <div class="stat-label">Registered Users</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="overview-card">
+          <h3>🚨 Urgent Tickets</h3>
+          <div id="urgentList"></div>
+        </div>
+        <div class="overview-card">
+          <h3>🗳️ Active Polls</h3>
+          <div id="activePollsList"></div>
+        </div>
+        <div class="overview-card">
+          <h3>📅 Upcoming Events</h3>
+          <div id="upcomingEventsList"></div>
+        </div>
+        <div class="overview-card">
+          <h3>📋 Recent Activity</h3>
+          <div id="recentActivity"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TICKETS TAB ── -->
+    <div id="tickets" class="tab-content">
+      <div class="search-row">
+        <input class="search-input" id="ticketSearch" placeholder="Search tickets by ID, description, user…" />
+        <button class="btn btn-primary" onclick="openModal('ticketModal')">+ New Ticket</button>
+      </div>
+      <div class="cards-grid" id="ticketsList"></div>
+    </div>
+
+    <!-- ── POLLS TAB ── -->
+    <div id="polls" class="tab-content">
+      <div class="search-row">
+        <input class="search-input" id="pollSearch" placeholder="Search polls…" />
+        <button class="btn btn-primary" onclick="openModal('pollModal')">+ Create Poll</button>
+      </div>
+      <div class="cards-grid" id="pollsList"></div>
+    </div>
+
+    <!-- ── EVENTS TAB ── -->
+    <div id="events" class="tab-content">
+      <div class="search-row">
+        <input class="search-input" id="eventSearch" placeholder="Search events…" />
+        <button class="btn btn-primary" onclick="openModal('eventModal')">+ Plan Event</button>
+      </div>
+      <div class="cards-grid" id="eventsList"></div>
+    </div>
+
+    <!-- ── USERS TAB ── -->
+    <div id="users" class="tab-content">
+      <div class="search-row">
+        <input class="search-input" id="userSearch" placeholder="Search users…" />
+      </div>
+      <div class="cards-grid" id="usersList"></div>
+    </div>
+
+    <!-- ── SETTINGS TAB ── -->
+    <div id="settings" class="tab-content">
+      <div class="settings-section">
+        <h3>🔗 API Configuration</h3>
+        <div class="form-group">
+          <label class="form-label">Flask API Endpoint</label>
+          <input class="form-input" id="apiEndpoint" placeholder="http://localhost:5000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">SSE Stream Endpoint</label>
+          <input class="form-input" id="sseEndpoint" placeholder="http://localhost:3001/api/stream" />
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+      <div class="settings-section">
+        <h3>🤖 Bot Info</h3>
+        <div class="form-group">
+          <label class="form-label">Bot Username</label>
+          <input class="form-input" id="botUsername" placeholder="@myhomehive_bot" readonly />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Firebase Project</label>
+          <input class="form-input" id="firebaseProject" placeholder="homehive-chinki" readonly />
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ── MODALS ── -->
+
+<!-- Ticket Modal -->
+<div class="modal" id="ticketModal">
+  <div class="modal-box">
+    <div class="modal-title">🎫 Create New Ticket</div>
+    <div class="form-group">
+      <label class="form-label">Telegram User ID *</label>
+      <input class="form-input" id="t_userId" placeholder="e.g. 123456789" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="t_username" placeholder="e.g. rahul_sharma" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <textarea class="form-textarea" id="t_desc" placeholder="Describe the issue clearly…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location *</label>
+      <input class="form-input" id="t_location" placeholder="e.g. Room 204, Kitchen, Lobby" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Priority</label>
+      <select class="form-select" id="t_priority">
+        <option value="P2">P2 — Normal</option>
+        <option value="P1">P1 — Urgent</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('ticketModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createTicket()">Create Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- Poll Modal -->
+<div class="modal" id="pollModal">
+  <div class="modal-box">
+    <div class="modal-title">🗳️ Create New Poll</div>
+    <div class="form-group">
+      <label class="form-label">Question *</label>
+      <input class="form-input" id="p_question" placeholder="e.g. Should we have a movie night?" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Options (one per line) *</label>
+      <textarea class="form-textarea" id="p_options" placeholder="Yes&#10;No&#10;Maybe"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('pollModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createPoll()">Create Poll</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal" id="eventModal">
+  <div class="modal-box">
+    <div class="modal-title">📅 Plan New Event</div>
+    <div class="form-group">
+      <label class="form-label">Event Name *</label>
+      <input class="form-input" id="e_name" placeholder="e.g. Community Movie Night" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date & Time *</label>
+      <input class="form-input" type="datetime-local" id="e_datetime" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location *</label>
+      <input class="form-input" id="e_location" placeholder="e.g. Community Hall, Terrace" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Max Attendees</label>
+      <input class="form-input" type="number" id="e_max" placeholder="30" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="e_desc" placeholder="Event details…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('eventModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createEvent()">Plan Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<script>
+  // ── DATA STORE (fetched from Flask API or local fallback) ──
+  let tickets = [];
+  let polls    = [];
+  let events   = [];
+  let users    = [];
+
+  const API = localStorage.getItem('hh_api') || 'http://localhost:5000';
+
+  // ── INIT ──
+  document.addEventListener('DOMContentLoaded', () => {
+    updateDate();
+    setInterval(updateDate, 60000);
+    setupNav();
+    loadAll();
+    setupSearch();
+    loadSettings();
+    trySSE();
+  });
+
+  function updateDate() {
+    const d = new Date();
+    document.getElementById('currentDate').textContent =
+      d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+  }
+
+  // ── NAV ──
+  function setupNav() {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById(tab).classList.add('active');
+        const titles = { dashboard:'Overview', tickets:'Tickets', polls:'Polls', events:'Events', users:'Users', settings:'Settings' };
+        document.getElementById('pageTitle').textContent = titles[tab] || tab;
+      });
+    });
+  }
+
+  // ── LOAD ALL DATA ──
+  async function loadAll() {
+    await Promise.all([ loadTickets(), loadPolls(), loadEvents(), loadUsers() ]);
+    renderDashboard();
+  }
+
+  async function fetchAPI(path) {
+    try {
+      const r = await fetch(API + path);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch { return null; }
+  }
+
+  async function loadTickets() {
+    const data = await fetchAPI('/api/tickets?per_page=100');
+    if (data && data.tickets) {
+      tickets = data.tickets.map(t => ({
+        id: t.ticket_id || t.id,
+        userId: t.user_id || t.userId,
+        username: t.username || '—',
+        description: t.description,
+        location: t.location,
+        priority: t.priority || 'P2',
+        status: t.status || 'Open',
+        createdAt: new Date(t.created_at || t.createdAt || Date.now()),
+        isVoice: t.is_voice_request || false
+      }));
+    } else {
+      tickets = [];
+    }
+    renderTickets();
+  }
+
+  async function loadPolls() {
+    const data = await fetchAPI('/api/polls?per_page=100');
+    if (data && data.polls) {
+      polls = data.polls.map(p => ({
+        id: p.poll_id || p.id,
+        question: p.question,
+        options: p.options || [],
+        creatorName: p.creator_name || p.creatorName || 'Admin',
+        createdAt: new Date(p.created_at || p.createdAt || Date.now()),
+        status: p.status || 'active',
+        votes: p.votes || {},
+        totalVotes: p.total_votes || p.totalVotes || 0
+      }));
+    } else {
+      polls = [];
+    }
+    renderPolls();
+  }
+
+  async function loadEvents() {
+    const data = await fetchAPI('/api/events?per_page=100');
+    if (data && data.events) {
+      events = data.events.map(e => ({
+        id: e.event_id || e.id,
+        name: e.name,
+        dateTime: new Date(e.date_time || e.dateTime || Date.now()),
+        location: e.location,
+        description: e.description || '',
+        status: e.status || 'planned',
+        attendees: e.attendees || 0,
+        maxAttendees: e.max_attendees || e.maxAttendees || 50
+      }));
+    } else {
+      events = [];
+    }
+    renderEvents();
+  }
+
+  async function loadUsers() {
+    const data = await fetchAPI('/api/users?per_page=100');
+    if (data && data.users) {
+      users = data.users.map(u => ({
+        userId: u.user_id || u.userId,
+        username: u.username || '—',
+        firstName: u.first_name || u.firstName || '',
+        lastName: u.last_name || u.lastName || '',
+        lastSeen: new Date(u.last_seen || u.lastSeen || Date.now()),
+        ticketCount: u.ticket_count || u.ticketCount || 0,
+        activeTickets: u.active_tickets || u.activeTickets || 0
+      }));
+    } else {
+      users = [];
+    }
+    renderUsers();
+  }
+
+  // ── RENDER DASHBOARD ──
+  function renderDashboard() {
+    const urgent = tickets.filter(t => t.priority === 'P1' && t.status !== 'Resolved');
+    const activeP = polls.filter(p => p.status === 'active');
+    const upcomingE = events.filter(e => e.status === 'planned' || e.status === 'ongoing');
+
+    document.getElementById('totalTickets').textContent = tickets.length;
+    document.getElementById('urgentTickets').textContent = urgent.length;
+    document.getElementById('activePolls').textContent = activeP.length;
+    document.getElementById('totalUsers').textContent = users.length;
+
+    // Urgent tickets
+    const ul = document.getElementById('urgentList');
+    ul.innerHTML = urgent.length ? urgent.slice(0,4).map(t => `
+      <div class="overview-row">
+        <div>
+          <div class="overview-row-title">${t.description.slice(0,48)}${t.description.length>48?'…':''}</div>
+          <div class="overview-row-meta">${t.id} · ${t.location}</div>
+        </div>
+        <span class="badge badge-p1">P1</span>
+      </div>`).join('') :
+      '<div class="empty"><div class="empty-icon">✅</div><p>No urgent tickets</p></div>';
+
+    // Active polls
+    const pl = document.getElementById('activePollsList');
+    pl.innerHTML = activeP.length ? activeP.slice(0,3).map(p => `
+      <div class="overview-row">
+        <div>
+          <div class="overview-row-title">${p.question.slice(0,50)}${p.question.length>50?'…':''}</div>
+          <div class="overview-row-meta">${p.totalVotes} votes · by ${p.creatorName}</div>
+        </div>
+        <span class="badge badge-active">Active</span>
+      </div>`).join('') :
+      '<div class="empty"><div class="empty-icon">🗳️</div><p>No active polls</p></div>';
+
+    // Upcoming events
+    const el = document.getElementById('upcomingEventsList');
+    el.innerHTML = upcomingE.length ? upcomingE.slice(0,3).map(e => `
+      <div class="overview-row">
+        <div>
+          <div class="overview-row-title">${e.name}</div>
+          <div class="overview-row-meta">${e.dateTime.toLocaleDateString('en-IN')} · ${e.location}</div>
+        </div>
+        <span class="badge badge-planned">${e.status}</span>
+      </div>`).join('') :
+      '<div class="empty"><div class="empty-icon">📅</div><p>No upcoming events</p></div>';
+
+    // Recent activity
+    const recent = [...tickets].sort((a,b) => b.createdAt - a.createdAt).slice(0,5);
+    const ra = document.getElementById('recentActivity');
+    ra.innerHTML = recent.length ? recent.map(t => `
+      <div class="overview-row">
+        <div>
+          <div class="overview-row-title">${t.description.slice(0,45)}…</div>
+          <div class="overview-row-meta">${t.id} · ${timeAgo(t.createdAt)}</div>
+        </div>
+        <span class="badge badge-${t.status.toLowerCase().replace(' ','')}">${t.status}</span>
+      </div>`).join('') :
+      '<div class="empty"><div class="empty-icon">📋</div><p>No recent activity</p></div>';
+  }
+
+  // ── RENDER TICKETS ──
+  function renderTickets(filter = '') {
+    const list = filter
+      ? tickets.filter(t =>
+          t.id.toLowerCase().includes(filter) ||
+          t.description.toLowerCase().includes(filter) ||
+          t.username.toLowerCase().includes(filter) ||
+          t.location.toLowerCase().includes(filter))
+      : tickets;
+
+    const c = document.getElementById('ticketsList');
+    if (!list.length) {
+      c.innerHTML = '<div class="empty"><div class="empty-icon">🎫</div><p>No tickets found</p></div>';
+      return;
+    }
+    c.innerHTML = list.map(t => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-id">${t.id}</div>
+            <div class="card-title">${t.description.slice(0,60)}${t.description.length>60?'…':''}</div>
+          </div>
+          <span class="badge badge-${t.priority.toLowerCase()}">${t.priority}</span>
+        </div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-label">User</span><span class="meta-value">@${t.username}</span></div>
+          <div class="meta-row"><span class="meta-label">Location</span><span class="meta-value">${t.location}</span></div>
+          <div class="meta-row"><span class="meta-label">Status</span>
+            <span class="badge badge-${t.status.toLowerCase().replace(' ','')}">${t.status}</span>
+          </div>
+          <div class="meta-row"><span class="meta-label">Raised</span><span class="meta-value">${timeAgo(t.createdAt)}</span></div>
+          ${t.isVoice ? '<div class="meta-row"><span class="meta-label">Type</span><span class="meta-value">🎙️ Voice request</span></div>' : ''}
+        </div>
+        <div class="card-actions">
+          ${t.status !== 'In Progress' && t.status !== 'Resolved' ? `<button class="btn btn-warn btn-sm" onclick="updateTicketStatus('${t.id}','In Progress')">▶ Start</button>` : ''}
+          ${t.status !== 'Resolved' ? `<button class="btn btn-success btn-sm" onclick="updateTicketStatus('${t.id}','Resolved')">✓ Resolve</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="deleteTicket('${t.id}')">Delete</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── RENDER POLLS ──
+  function renderPolls(filter = '') {
+    const list = filter ? polls.filter(p => p.question.toLowerCase().includes(filter)) : polls;
+    const c = document.getElementById('pollsList');
+    if (!list.length) {
+      c.innerHTML = '<div class="empty"><div class="empty-icon">🗳️</div><p>No polls found</p></div>';
+      return;
+    }
+    c.innerHTML = list.map(p => {
+      const opts = Array.isArray(p.options) ? p.options : Object.keys(p.votes || {});
+      const optHtml = opts.map(opt => {
+        const v = Array.isArray(p.votes[opt]) ? p.votes[opt].length : (p.votes[opt] || 0);
+        const pct = p.totalVotes > 0 ? Math.round((v / p.totalVotes) * 100) : 0;
+        return `<div class="poll-option-row">
+          <div class="poll-option-label"><span>${opt}</span><span>${v} votes (${pct}%)</span></div>
+          <div class="poll-bar-bg"><div class="poll-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+      return `<div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-id">${p.id}</div>
+            <div class="card-title">${p.question}</div>
+          </div>
+          <span class="badge badge-${p.status}">${p.status}</span>
+        </div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-label">Created by</span><span class="meta-value">${p.creatorName}</span></div>
+          <div class="meta-row"><span class="meta-label">Total votes</span><span class="meta-value">${p.totalVotes}</span></div>
+          <div class="meta-row"><span class="meta-label">Created</span><span class="meta-value">${timeAgo(p.createdAt)}</span></div>
+        </div>
+        <div style="margin-bottom:14px">${optHtml}</div>
+        <div class="card-actions">
+          ${p.status === 'active' ? `<button class="btn btn-warn btn-sm" onclick="closePoll('${p.id}')">Close Poll</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="deletePoll('${p.id}')">Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── RENDER EVENTS ──
+  function renderEvents(filter = '') {
+    const list = filter ? events.filter(e =>
+      e.name.toLowerCase().includes(filter) ||
+      e.location.toLowerCase().includes(filter)) : events;
+    const c = document.getElementById('eventsList');
+    if (!list.length) {
+      c.innerHTML = '<div class="empty"><div class="empty-icon">📅</div><p>No events found</p></div>';
+      return;
+    }
+    c.innerHTML = list.map(e => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-id">${e.id}</div>
+            <div class="card-title">${e.name}</div>
+          </div>
+          <span class="badge badge-${e.status}">${e.status}</span>
+        </div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-label">Date</span><span class="meta-value">${e.dateTime.toLocaleString('en-IN')}</span></div>
+          <div class="meta-row"><span class="meta-label">Location</span><span class="meta-value">${e.location}</span></div>
+          <div class="meta-row"><span class="meta-label">Attendees</span><span class="meta-value">${e.attendees} / ${e.maxAttendees}</span></div>
+          ${e.description ? `<div class="meta-row"><span class="meta-label">About</span><span class="meta-value">${e.description.slice(0,60)}</span></div>` : ''}
+        </div>
+        <div class="card-actions">
+          ${e.status === 'planned' ? `<button class="btn btn-success btn-sm" onclick="updateEventStatus('${e.id}','ongoing')">▶ Start</button>` : ''}
+          ${e.status === 'ongoing' ? `<button class="btn btn-warn btn-sm" onclick="updateEventStatus('${e.id}','completed')">✓ Complete</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="deleteEvent('${e.id}')">Delete</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── RENDER USERS ──
+  function renderUsers(filter = '') {
+    const list = filter ? users.filter(u =>
+      u.username.toLowerCase().includes(filter) ||
+      (u.firstName + ' ' + u.lastName).toLowerCase().includes(filter)) : users;
+    const c = document.getElementById('usersList');
+    if (!list.length) {
+      c.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><p>No users found</p></div>';
+      return;
+    }
+    c.innerHTML = list.map(u => `
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-id">ID: ${u.userId}</div>
+            <div class="card-title">${u.firstName} ${u.lastName}</div>
+          </div>
+          <span class="badge badge-active">Active</span>
+        </div>
+        <div class="card-meta">
+          <div class="meta-row"><span class="meta-label">Username</span><span class="meta-value">@${u.username}</span></div>
+          <div class="meta-row"><span class="meta-label">Last seen</span><span class="meta-value">${timeAgo(u.lastSeen)}</span></div>
+          <div class="meta-row"><span class="meta-label">Tickets</span><span class="meta-value">${u.ticketCount} total · ${u.activeTickets} active</span></div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="toast('Opening Telegram chat for @${u.username}','info')">💬 Message</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // ── SEARCH ──
+  function setupSearch() {
+    document.getElementById('ticketSearch').addEventListener('input', e => renderTickets(e.target.value.toLowerCase()));
+    document.getElementById('pollSearch').addEventListener('input', e => renderPolls(e.target.value.toLowerCase()));
+    document.getElementById('eventSearch').addEventListener('input', e => renderEvents(e.target.value.toLowerCase()));
+    document.getElementById('userSearch').addEventListener('input', e => renderUsers(e.target.value.toLowerCase()));
+  }
+
+  // ── CRUD ──
+  function createTicket() {
+    const userId = document.getElementById('t_userId').value.trim();
+    const desc   = document.getElementById('t_desc').value.trim();
+    const loc    = document.getElementById('t_location').value.trim();
+    const uname  = document.getElementById('t_username').value.trim();
+    const prio   = document.getElementById('t_priority').value;
+    if (!userId || !desc || !loc) { toast('Fill all required fields', 'error'); return; }
+
+    const ticket = {
+      id: 'T' + Date.now().toString().slice(-6),
+      userId: parseInt(userId), username: uname || 'unknown',
+      description: desc, location: loc, priority: prio,
+      status: 'Open', createdAt: new Date(), isVoice: false
+    };
+    tickets.unshift(ticket);
+    closeModal('ticketModal');
+    renderTickets(); renderDashboard();
+    toast('Ticket created: ' + ticket.id, 'success');
+    clearForm(['t_userId','t_desc','t_location','t_username']);
+    postAPI('/api/tickets', { user_id: ticket.userId, username: ticket.username, description: desc, location: loc, priority: prio });
+  }
+
+  function createPoll() {
+    const q    = document.getElementById('p_question').value.trim();
+    const opts = document.getElementById('p_options').value.trim().split('\n').filter(o => o.trim());
+    if (!q || opts.length < 2) { toast('Question and at least 2 options required', 'error'); return; }
+
+    const poll = {
+      id: 'POLL' + Date.now().toString().slice(-6),
+      question: q, options: opts, creatorName: 'Admin',
+      createdAt: new Date(), status: 'active',
+      votes: Object.fromEntries(opts.map(o => [o, []])), totalVotes: 0
+    };
+    polls.unshift(poll);
+    closeModal('pollModal');
+    renderPolls(); renderDashboard();
+    toast('Poll created!', 'success');
+    clearForm(['p_question','p_options']);
+    postAPI('/api/polls', { question: q, options: opts, created_by: 'admin' });
+  }
+
+  function createEvent() {
+    const name = document.getElementById('e_name').value.trim();
+    const dt   = document.getElementById('e_datetime').value;
+    const loc  = document.getElementById('e_location').value.trim();
+    const max  = parseInt(document.getElementById('e_max').value) || 50;
+    const desc = document.getElementById('e_desc').value.trim();
+    if (!name || !dt || !loc) { toast('Name, date, and location required', 'error'); return; }
+
+    const ev = {
+      id: 'EVT' + Date.now().toString().slice(-6),
+      name, dateTime: new Date(dt), location: loc,
+      description: desc, status: 'planned', attendees: 0, maxAttendees: max
+    };
+    events.unshift(ev);
+    closeModal('eventModal');
+    renderEvents(); renderDashboard();
+    toast('Event planned: ' + ev.name, 'success');
+    clearForm(['e_name','e_datetime','e_location','e_max','e_desc']);
+    postAPI('/api/events', { name, date_time: dt, location: loc, description: desc, max_attendees: max });
+  }
+
+  async function updateTicketStatus(id, status) {
+    const t = tickets.find(t => t.id === id);
+    if (!t) return;
+    t.status = status;
+    renderTickets(); renderDashboard();
+    toast(`Ticket ${id} → ${status}`, 'success');
+    await fetch(`${API}/api/tickets/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) }).catch(()=>{});
+  }
+
+  async function deleteTicket(id) {
+    if (!confirm(`Delete ticket ${id}?`)) return;
+    try {
+        await fetch(`${API}/api/tickets/${id}`, { method: 'DELETE' });
+    } catch(e) {}
+    tickets = tickets.filter(t => t.id !== id);
+    renderTickets(); renderDashboard();
+    toast('Ticket deleted', 'success');
+    await loadTickets();
+  }
+  async function closePoll(id) {
+    const p = polls.find(p => p.id === id);
+    if (!p) return;
+    p.status = 'closed';
+    renderPolls(); renderDashboard();
+    toast('Poll closed', 'success');
+  }
+
+  function deletePoll(id) {
+    if (!confirm(`Delete poll ${id}?`)) return;
+    polls = polls.filter(p => p.id !== id);
+    renderPolls(); renderDashboard();
+    toast('Poll deleted', 'success');
+  }
+
+  async function updateEventStatus(id, status) {
+    const e = events.find(e => e.id === id);
+    if (!e) return;
+    e.status = status;
+    renderEvents(); renderDashboard();
+    toast(`Event ${id} → ${status}`, 'success');
+  }
+
+  function deleteEvent(id) {
+    if (!confirm(`Delete event ${id}?`)) return;
+    events = events.filter(e => e.id !== id);
+    renderEvents(); renderDashboard();
+    toast('Event deleted', 'success');
+  }
+
+  // ── MODAL ──
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('modal')) e.target.classList.remove('open');
+  });
+
+  // ── SETTINGS ──
+  function saveSettings() {
+    localStorage.setItem('hh_api', document.getElementById('apiEndpoint').value.trim() || 'http://localhost:5000');
+    localStorage.setItem('hh_sse', document.getElementById('sseEndpoint').value.trim() || 'http://localhost:3001/api/stream');
+    toast('Settings saved!', 'success');
+  }
+  function loadSettings() {
+    document.getElementById('apiEndpoint').value = localStorage.getItem('hh_api') || 'http://localhost:5000';
+    document.getElementById('sseEndpoint').value = localStorage.getItem('hh_sse') || 'http://localhost:3001/api/stream';
+    document.getElementById('botUsername').value = '@myhomehive_bot';
+    document.getElementById('firebaseProject').value = 'homehive-chinki';
+  }
+
+  // ── SSE REAL-TIME ──
+  function trySSE() {
+    const sseUrl = localStorage.getItem('hh_sse') || 'http://localhost:3001/api/stream';
+    try {
+      const es = new EventSource(sseUrl);
+      es.onmessage = e => {
+        try {
+          const data = JSON.parse(e.data);
+          if (data.type === 'new_ticket')  { tickets.unshift(data.ticket); renderTickets(); renderDashboard(); toast('New ticket received!','info'); }
+          if (data.type === 'new_poll')    { polls.unshift(data.poll); renderPolls(); renderDashboard(); toast('New poll created!','info'); }
+          if (data.type === 'new_event')   { events.unshift(data.event); renderEvents(); renderDashboard(); toast('New event added!','info'); }
+          if (data.type === 'status_update') {
+            const t = tickets.find(t => t.id === data.status.id);
+            if (t) { t.status = data.status.status; renderTickets(); renderDashboard(); }
+          }
+        } catch {}
+      };
+      es.onerror = () => es.close();
+    } catch {}
+  }
+
+  // ── API HELPERS ──
+  async function postAPI(path, body) {
+    try {
+      await fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    } catch {}
+  }
+
+  // ── UTILS ──
+  function timeAgo(date) {
+    if (!date) return '—';
+    const d = date instanceof Date ? date : new Date(date);
+    const diff = (Date.now() - d) / 1000;
+    if (diff < 60)   return 'Just now';
+    if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+    if (diff < 86400)return Math.floor(diff/3600) + 'h ago';
+    return Math.floor(diff/86400) + 'd ago';
+  }
+
+  function clearForm(ids) { ids.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); }
+
+  function toast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const icons = { success:'✓', error:'✕', info:'ℹ' };
+    el.innerHTML = `<span>${icons[type]||'•'}</span><span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+</script>
+</body>
+</html>

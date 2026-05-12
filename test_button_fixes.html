@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeHive Button Fixes Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        .btn-danger { background: #dc3545; color: white; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            margin: 10% auto;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+        .nav-tab {
+            padding: 10px 20px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+        }
+        .nav-tab.active {
+            background: #007bff;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            margin: 10px 0;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .log {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 HomeHive Button Fixes Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Modal Buttons Test</h2>
+        <button class="btn btn-primary" data-action="showCreateTicketModal">Open Ticket Modal</button>
+        <button class="btn btn-primary" data-action="showCreatePollModal">Open Poll Modal</button>
+        <button class="btn btn-primary" data-action="showCreateEventModal">Open Event Modal</button>
+        
+        <!-- Test Modals -->
+        <div id="createTicketModal" class="modal">
+            <div class="modal-content">
+                <h3>Create Ticket Modal</h3>
+                <p>This modal should open when the button is clicked.</p>
+                <button class="btn btn-success" data-action="createTicket">Create Ticket</button>
+                <button class="btn btn-danger" data-action="closeModal" data-modal="createTicketModal">Cancel</button>
+            </div>
+        </div>
+        
+        <div id="createPollModal" class="modal">
+            <div class="modal-content">
+                <h3>Create Poll Modal</h3>
+                <p>This modal should open when the button is clicked.</p>
+                <button class="btn btn-success" data-action="createPoll">Create Poll</button>
+                <button class="btn btn-danger" data-action="closeModal" data-modal="createPollModal">Cancel</button>
+            </div>
+        </div>
+        
+        <div id="createEventModal" class="modal">
+            <div class="modal-content">
+                <h3>Create Event Modal</h3>
+                <p>This modal should open when the button is clicked.</p>
+                <button class="btn btn-success" data-action="createEvent">Create Event</button>
+                <button class="btn btn-danger" data-action="closeModal" data-modal="createEventModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Tab Navigation Test</h2>
+        <div class="nav-tab active" data-tab="tab1">Tab 1</div>
+        <div class="nav-tab" data-tab="tab2">Tab 2</div>
+        <div class="nav-tab" data-tab="tab3">Tab 3</div>
+        
+        <div id="tab1" class="tab-content active">
+            <h3>Tab 1 Content</h3>
+            <p>This is the content for tab 1.</p>
+        </div>
+        
+        <div id="tab2" class="tab-content">
+            <h3>Tab 2 Content</h3>
+            <p>This is the content for tab 2.</p>
+        </div>
+        
+        <div id="tab3" class="tab-content">
+            <h3>Tab 3 Content</h3>
+            <p>This is the content for tab 3.</p>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Dynamic Action Buttons Test</h2>
+        <button class="btn btn-warning" data-action="updateTicketStatus" data-item-id="T123" data-item-type="ticket" data-status="In Progress">Start Work</button>
+        <button class="btn btn-success" data-action="updateTicketStatus" data-item-id="T123" data-item-type="ticket" data-status="Resolved">Resolve</button>
+        <button class="btn btn-danger" data-action="deleteTicket" data-item-id="T123" data-item-type="ticket">Delete Ticket</button>
+        
+        <button class="btn btn-warning" data-action="closePoll" data-item-id="P123" data-item-type="poll">Close Poll</button>
+        <button class="btn btn-danger" data-action="deletePoll" data-item-id="P123" data-item-type="poll">Delete Poll</button>
+        
+        <button class="btn btn-success" data-action="updateEventStatus" data-item-id="E123" data-item-type="event" data-status="ongoing">Start Event</button>
+        <button class="btn btn-warning" data-action="updateEventStatus" data-item-id="E123" data-item-type="event" data-status="completed">Complete Event</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. Settings Test</h2>
+        <input type="text" id="apiEndpoint" placeholder="API Endpoint" style="width: 300px; padding: 8px; margin: 5px;">
+        <button class="btn btn-success" data-action="saveSettings">Save Settings</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. Console Log</h2>
+        <div id="consoleLog" class="log"></div>
+        <button class="btn btn-primary" onclick="clearLog()">Clear Log</button>
+    </div>
+    
+    <script>
+        // Mock functions for testing
+        function showCreateTicketModal() {
+            document.getElementById('createTicketModal').style.display = 'block';
+            log('✅ Ticket modal opened');
+        }
+        
+        function showCreatePollModal() {
+            document.getElementById('createPollModal').style.display = 'block';
+            log('✅ Poll modal opened');
+        }
+        
+        function showCreateEventModal() {
+            document.getElementById('createEventModal').style.display = 'block';
+            log('✅ Event modal opened');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            log(`✅ Modal closed: ${modalId}`);
+        }
+        
+        function createTicket() {
+            log('✅ Create ticket function called');
+            closeModal('createTicketModal');
+        }
+        
+        function createPoll() {
+            log('✅ Create poll function called');
+            closeModal('createPollModal');
+        }
+        
+        function createEvent() {
+            log('✅ Create event function called');
+            closeModal('createEventModal');
+        }
+        
+        function saveSettings() {
+            const endpoint = document.getElementById('apiEndpoint').value;
+            log(`✅ Settings saved: ${endpoint}`);
+        }
+        
+        function updateTicketStatus(ticketId, status) {
+            log(`✅ Ticket ${ticketId} status updated to: ${status}`);
+        }
+        
+        function deleteTicket(ticketId) {
+            log(`✅ Ticket ${ticketId} deleted`);
+        }
+        
+        function closePoll(pollId) {
+            log(`✅ Poll ${pollId} closed`);
+        }
+        
+        function deletePoll(pollId) {
+            log(`✅ Poll ${pollId} deleted`);
+        }
+        
+        function updateEventStatus(eventId, status) {
+            log(`✅ Event ${eventId} status updated to: ${status}`);
+        }
+        
+        function switchTab(tabName) {
+            // Update active tab
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            // Show corresponding content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            
+            log(`✅ Switched to tab: ${tabName}`);
+        }
+        
+        function log(message) {
+            const logDiv = document.getElementById('consoleLog');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearLog() {
+            document.getElementById('consoleLog').innerHTML = '';
+        }
+        
+        // Event delegation setup
+        document.addEventListener('click', function(e) {
+            const action = e.target.dataset.action;
+            
+            if (!action) return;
+            
+            log(`🖱️ Button clicked: ${action}`);
+            
+            try {
+                switch (action) {
+                    case 'showCreateTicketModal':
+                        e.preventDefault();
+                        showCreateTicketModal();
+                        break;
+                    case 'showCreatePollModal':
+                        e.preventDefault();
+                        showCreatePollModal();
+                        break;
+                    case 'showCreateEventModal':
+                        e.preventDefault();
+                        showCreateEventModal();
+                        break;
+                    case 'createTicket':
+                        e.preventDefault();
+                        createTicket();
+                        break;
+                    case 'createPoll':
+                        e.preventDefault();
+                        createPoll();
+                        break;
+                    case 'createEvent':
+                        e.preventDefault();
+                        createEvent();
+                        break;
+                    case 'closeModal':
+                        e.preventDefault();
+                        const modalId = e.target.dataset.modal;
+                        if (modalId) {
+                            closeModal(modalId);
+                        }
+                        break;
+                    case 'saveSettings':
+                        e.preventDefault();
+                        saveSettings();
+                        break;
+                    case 'updateTicketStatus':
+                        e.preventDefault();
+                        const ticketId = e.target.dataset.itemId;
+                        const status = e.target.dataset.status;
+                        updateTicketStatus(ticketId, status);
+                        break;
+                    case 'deleteTicket':
+                        e.preventDefault();
+                        const delTicketId = e.target.dataset.itemId;
+                        deleteTicket(delTicketId);
+                        break;
+                    case 'closePoll':
+                        e.preventDefault();
+                        const pollId = e.target.dataset.itemId;
+                        closePoll(pollId);
+                        break;
+                    case 'deletePoll':
+                        e.preventDefault();
+                        const delPollId = e.target.dataset.itemId;
+                        deletePoll(delPollId);
+                        break;
+                    case 'updateEventStatus':
+                        e.preventDefault();
+                        const eventId = e.target.dataset.itemId;
+                        const eventStatus = e.target.dataset.status;
+                        updateEventStatus(eventId, eventStatus);
+                        break;
+                    default:
+                        log(`⚠️ Unknown action: ${action}`);
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            }
+        });
+        
+        // Tab navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabName = this.dataset.tab;
+                switchTab(tabName);
+            });
+        });
+        
+        // Modal background click
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.style.display = 'none';
+                log('🔒 Modal closed by background click');
+            }
+        });
+        
+        log('🚀 Test page loaded successfully');
+        log('📋 All button fixes are implemented and ready for testing');
+    </script>
+</body>
+</html> 

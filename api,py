@@ -1,0 +1,41 @@
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+import sqlite3
+from pathlib import Path
+import time
+
+app = Flask(__name__)
+CORS(app)  # Allow frontend to access API
+
+# Paths to databases (same as botfinal.py)
+TICKETS_DB = "tickets.db"
+EVENTS_DB = "events.db"
+
+# Helper function to fetch data from SQLite
+def fetch_data(db_path, query, params=None):
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute(query, params or ())
+    columns = [col[0] for col in cursor.description]
+    data = [dict(zip(columns, row)) for row in cursor.fetchall()]
+    conn.close()
+    return data
+
+# API Endpoints
+@app.route("/api/tickets")
+def get_tickets():
+    query = "SELECT * FROM tickets ORDER BY created_at DESC"
+    return jsonify(fetch_data(TICKETS_DB, query))
+
+@app.route("/api/events")
+def get_events():
+    query = "SELECT * FROM events ORDER BY created_at DESC"
+    return jsonify(fetch_data(EVENTS_DB, query))
+
+@app.route("/api/polls")
+def get_polls():
+    query = "SELECT * FROM polls ORDER BY created_at DESC"
+    return jsonify(fetch_data(EVENTS_DB, query))  # polls are in events.db
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
