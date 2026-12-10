@@ -3,7 +3,7 @@ HomeHive Admin Dashboard API
 Flask REST API with SSE real-time updates
 """
 
-from flask import Flask, jsonify, request, Response
+from flask import Flask, jsonify, request, Response, send_file
 from flask_cors import CORS
 import time
 import json
@@ -27,6 +27,10 @@ logger = logging.getLogger(__name__)
 # ── App Setup ─────────────────────────────────────────────────────────────
 app = Flask(__name__)
 CORS(app, origins="*")
+
+@app.route("/")
+def home():
+    return send_file("homehive_extension.html")
 
 # ── Database paths ────────────────────────────────────────────────────────
 TICKETS_DB = os.getenv("TICKETS_DB", "tickets.db")
