@@ -561,7 +561,7 @@
         <h3>🔗 API Configuration</h3>
         <div class="form-group">
           <label class="form-label">Flask API Endpoint</label>
-          <input class="form-input" id="apiEndpoint" placeholder="http://localhost:5000" />
+          <input class="form-input" id="apiEndpoint" placeholder="https://homehivebuddy.onrender.com" />
         </div>
         <div class="form-group">
           <label class="form-label">SSE Stream Endpoint</label>
@@ -681,7 +681,7 @@
   let events   = [];
   let users    = [];
 
-  const API = localStorage.getItem('hh_api') || 'http://localhost:5000';
+  const API = localStorage.getItem('hh_api') || 'https://homehivebuddy.onrender.com';
 
   // ── INIT ──
   document.addEventListener('DOMContentLoaded', () => {
@@ -1139,12 +1139,12 @@
 
   // ── SETTINGS ──
   function saveSettings() {
-    localStorage.setItem('hh_api', document.getElementById('apiEndpoint').value.trim() || 'http://localhost:5000');
+    localStorage.setItem('hh_api', document.getElementById('apiEndpoint').value.trim() || 'https://homehivebuddy.onrender.com');
     localStorage.setItem('hh_sse', document.getElementById('sseEndpoint').value.trim() || 'http://localhost:3001/api/stream');
     toast('Settings saved!', 'success');
   }
   function loadSettings() {
-    document.getElementById('apiEndpoint').value = localStorage.getItem('hh_api') || 'http://localhost:5000';
+    document.getElementById('apiEndpoint').value = localStorage.getItem('hh_api') || 'https://homehivebuddy.onrender.com';
     document.getElementById('sseEndpoint').value = localStorage.getItem('hh_sse') || 'http://localhost:3001/api/stream';
     document.getElementById('botUsername').value = '@myhomehive_bot';
     document.getElementById('firebaseProject').value = 'homehive-chinki';
