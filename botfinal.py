@@ -638,7 +638,7 @@ class HomeHiveBuddy:
 
     async def _handle_maintenance(self, update: Update, text: str, is_voice: bool = False):
         user      = update.effective_user
-        ticket_id = f"T{self.ticket_counter}"
+ticket_id = f"T{int(time.time())}"
         self.ticket_counter += 1
 
         location = "Not specified"
@@ -769,7 +769,7 @@ class HomeHiveBuddy:
         user    = update.effective_user
         options = ["Yes 👍", "No 👎", "Maybe 🤔"]
         poll_data = {
-            "poll_id":      f"POLL{self.poll_counter}",
+            "poll_id": f"POLL{int(time.time())}",
             "question":     question,
             "options":      options,
             "created_by":   user.id,
