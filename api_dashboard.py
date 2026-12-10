@@ -35,11 +35,11 @@ def home():
 
 # ── Database paths ────────────────────────────────────────────────────────
 TICKETS_DB = os.getenv("TICKETS_DB", "tickets.db")
-EVENTS_DB  = os.getenv("EVENTS_DB",  "events.db")
+EVENTS_DB = os.getenv("EVENTS_DB", "events.db")
 
 # ── SSE Clients ───────────────────────────────────────────────────────────
 sse_clients = []
-sse_lock    = threading.Lock()
+sse_lock = threading.Lock()
 
 
 # ══════════════════════════════════════════════════════
@@ -95,7 +95,7 @@ def health():
             ticket_count = c.execute("SELECT COUNT(*) FROM tickets").fetchone()[0]
         with get_events_conn() as c:
             event_count = c.execute("SELECT COUNT(*) FROM events").fetchone()[0]
-            poll_count  = c.execute("SELECT COUNT(*) FROM polls").fetchone()[0]
+            poll_count = c.execute("SELECT COUNT(*) FROM polls").fetchone()[0]
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
@@ -104,8 +104,8 @@ def health():
         "timestamp": datetime.now().isoformat(),
         "counts": {
             "tickets": ticket_count,
-            "events":  event_count,
-            "polls":   poll_count,
+            "events": event_count,
+            "polls": poll_count,
         },
         "sse_clients": len(sse_clients)
     })
@@ -118,15 +118,14 @@ def health():
 @app.route("/api/tickets", methods=["GET"])
 def get_tickets():
     try:
-        status   = request.args.get("status")
+        status = request.args.get("status")
         priority = request.args.get("priority")
-        search   = request.args.get("search", "").strip()
-        sort     = request.args.get("sort", "created_at")
-        order    = request.args.get("order", "desc").upper()
-        page     = parse_int(request.args.get("page", 1))
+        search = request.args.get("search", "").strip()
+        sort = request.args.get("sort", "created_at")
+        order = request.args.get("order", "desc").upper()
+        page = parse_int(request.args.get("page", 1))
         per_page = parse_int(request.args.get("per_page", 20))
 
-        # Whitelist sort columns to prevent SQL injection
         allowed_sort = {"created_at", "priority", "status", "ticket_id", "username", "location"}
         if sort not in allowed_sort:
             sort = "created_at"
@@ -135,9 +134,11 @@ def get_tickets():
 
         where, params = ["1=1"], []
         if status:
-            where.append("status = ?"); params.append(status)
+            where.append("status = ?")
+            params.append(status)
         if priority:
-            where.append("priority = ?"); params.append(priority)
+            where.append("priority = ?")
+            params.append(priority)
         if search:
             where.append("(description LIKE ? OR location LIKE ? OR username LIKE ? OR ticket_id LIKE ?)")
             s = f"%{search}%"
@@ -146,17 +147,20 @@ def get_tickets():
         where_sql = " AND ".join(where)
 
         with get_tickets_conn() as conn:
-            total = conn.execute(f"SELECT COUNT(*) FROM tickets WHERE {where_sql}", params).fetchone()[0]
-            rows  = rows_to_list(conn.execute(
+            total = conn.execute(
+                f"SELECT COUNT(*) FROM tickets WHERE {where_sql}", params
+            ).fetchone()[0]
+
+            rows = rows_to_list(conn.execute(
                 f"SELECT * FROM tickets WHERE {where_sql} ORDER BY {sort} {order} LIMIT ? OFFSET ?",
                 params + [per_page, (page - 1) * per_page]
             ))
 
         return jsonify({
             "tickets": rows,
-            "page":     page,
+            "page": page,
             "per_page": per_page,
-            "total":    total,
+            "total": total,
         })
     except Exception as e:
         logger.exception("GET /api/tickets error")
@@ -166,7 +170,7 @@ def get_tickets():
 @app.route("/api/tickets", methods=["POST"])
 def create_ticket():
     try:
-        data      = request.get_json(force=True)
+        data = request.get_json(force=True)
         ticket_id = "T" + str(int(time.time()))[-6:]
 
         with get_tickets_conn() as conn:
@@ -200,7 +204,7 @@ def create_ticket():
 @app.route("/api/tickets/<ticket_id>", methods=["PUT"])
 def update_ticket(ticket_id):
     try:
-        data   = request.get_json(force=True)
+        data = request.get_json(force=True)
         status = data.get("status")
         if not status:
             return jsonify({"error": "status required"}), 400
@@ -212,7 +216,9 @@ def update_ticket(ticket_id):
             )
             conn.commit()
 
-        broadcast({"type": "status_update", "status": {"entity": "ticket", "id": ticket_id, "status": status}})
+        broadcast({"type": "status_update", "status": {
+            "entity": "ticket", "id": ticket_id, "status": status
+        }})
         return jsonify({"status": "success"})
 
     except Exception as e:
@@ -238,27 +244,31 @@ def delete_ticket(ticket_id):
 @app.route("/api/polls", methods=["GET"])
 def get_polls():
     try:
-        status   = request.args.get("status")
-        search   = request.args.get("search", "").strip()
-        page     = parse_int(request.args.get("page", 1))
+        status = request.args.get("status")
+        search = request.args.get("search", "").strip()
+        page = parse_int(request.args.get("page", 1))
         per_page = parse_int(request.args.get("per_page", 20))
 
         where, params = ["1=1"], []
         if status:
-            where.append("status = ?"); params.append(status)
+            where.append("status = ?")
+            params.append(status)
         if search:
-            where.append("question LIKE ?"); params.append(f"%{search}%")
+            where.append("question LIKE ?")
+            params.append(f"%{search}%")
 
         where_sql = " AND ".join(where)
 
         with get_events_conn() as conn:
-            total = conn.execute(f"SELECT COUNT(*) FROM polls WHERE {where_sql}", params).fetchone()[0]
-            rows  = rows_to_list(conn.execute(
+            total = conn.execute(
+                f"SELECT COUNT(*) FROM polls WHERE {where_sql}", params
+            ).fetchone()[0]
+
+            rows = rows_to_list(conn.execute(
                 f"SELECT * FROM polls WHERE {where_sql} ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 params + [per_page, (page - 1) * per_page]
             ))
 
-        # Parse JSON fields
         for row in rows:
             for field in ("options", "votes"):
                 if isinstance(row.get(field), str):
@@ -267,7 +277,12 @@ def get_polls():
                     except Exception:
                         pass
 
-        return jsonify({"polls": rows, "page": page, "per_page": per_page, "total": total})
+        return jsonify({
+            "polls": rows,
+            "page": page,
+            "per_page": per_page,
+            "total": total
+        })
 
     except Exception as e:
         logger.exception("GET /api/polls error")
@@ -277,10 +292,10 @@ def get_polls():
 @app.route("/api/polls", methods=["POST"])
 def create_poll():
     try:
-        data    = request.get_json(force=True)
+        data = request.get_json(force=True)
         poll_id = "POLL" + str(int(time.time()))[-6:]
         options = data.get("options", ["Yes", "No", "Maybe"])
-        votes   = json.dumps({opt: [] for opt in options})
+        votes = json.dumps({opt: [] for opt in options})
 
         with get_events_conn() as conn:
             conn.execute(
@@ -300,8 +315,10 @@ def create_poll():
             conn.commit()
 
         broadcast({"type": "new_poll", "poll": {
-            "id": poll_id, "question": data["question"],
-            "options": options, "status": "active",
+            "id": poll_id,
+            "question": data["question"],
+            "options": options,
+            "status": "active",
             "created_at": datetime.now().isoformat()
         }})
         return jsonify({"status": "success", "poll_id": poll_id})
@@ -333,28 +350,38 @@ def update_poll(poll_id):
 @app.route("/api/events", methods=["GET"])
 def get_events():
     try:
-        status   = request.args.get("status")
-        search   = request.args.get("search", "").strip()
-        page     = parse_int(request.args.get("page", 1))
+        status = request.args.get("status")
+        search = request.args.get("search", "").strip()
+        page = parse_int(request.args.get("page", 1))
         per_page = parse_int(request.args.get("per_page", 20))
 
         where, params = ["1=1"], []
         if status:
-            where.append("status = ?"); params.append(status)
+            where.append("status = ?")
+            params.append(status)
         if search:
             where.append("(name LIKE ? OR location LIKE ? OR description LIKE ?)")
-            s = f"%{search}%"; params.extend([s, s, s])
+            s = f"%{search}%"
+            params.extend([s, s, s])
 
         where_sql = " AND ".join(where)
 
         with get_events_conn() as conn:
-            total = conn.execute(f"SELECT COUNT(*) FROM events WHERE {where_sql}", params).fetchone()[0]
-            rows  = rows_to_list(conn.execute(
+            total = conn.execute(
+                f"SELECT COUNT(*) FROM events WHERE {where_sql}", params
+            ).fetchone()[0]
+
+            rows = rows_to_list(conn.execute(
                 f"SELECT * FROM events WHERE {where_sql} ORDER BY date_time DESC LIMIT ? OFFSET ?",
                 params + [per_page, (page - 1) * per_page]
             ))
 
-        return jsonify({"events": rows, "page": page, "per_page": per_page, "total": total})
+        return jsonify({
+            "events": rows,
+            "page": page,
+            "per_page": per_page,
+            "total": total
+        })
 
     except Exception as e:
         logger.exception("GET /api/events error")
@@ -364,7 +391,7 @@ def get_events():
 @app.route("/api/events", methods=["POST"])
 def create_event():
     try:
-        data     = request.get_json(force=True)
+        data = request.get_json(force=True)
         event_id = "EVT" + str(int(time.time()))[-6:]
 
         with get_events_conn() as conn:
@@ -417,29 +444,37 @@ def update_event(event_id):
 @app.route("/api/users", methods=["GET"])
 def get_users():
     try:
-        search   = request.args.get("search", "").strip()
-        page     = parse_int(request.args.get("page", 1))
+        search = request.args.get("search", "").strip()
+        page = parse_int(request.args.get("page", 1))
         per_page = parse_int(request.args.get("per_page", 20))
 
         where, params = ["1=1"], []
         if search:
             where.append("(username LIKE ? OR first_name LIKE ? OR last_name LIKE ?)")
-            s = f"%{search}%"; params.extend([s, s, s])
+            s = f"%{search}%"
+            params.extend([s, s, s])
 
         where_sql = " AND ".join(where)
 
         with get_tickets_conn() as conn:
             try:
-                total = conn.execute(f"SELECT COUNT(*) FROM users WHERE {where_sql}", params).fetchone()[0]
-                rows  = rows_to_list(conn.execute(
+                total = conn.execute(
+                    f"SELECT COUNT(*) FROM users WHERE {where_sql}", params
+                ).fetchone()[0]
+
+                rows = rows_to_list(conn.execute(
                     f"SELECT * FROM users WHERE {where_sql} ORDER BY last_seen DESC LIMIT ? OFFSET ?",
                     params + [per_page, (page - 1) * per_page]
                 ))
             except Exception:
-                # users table may not exist yet
                 total, rows = 0, []
 
-        return jsonify({"users": rows, "page": page, "per_page": per_page, "total": total})
+        return jsonify({
+            "users": rows,
+            "page": page,
+            "per_page": per_page,
+            "total": total
+        })
 
     except Exception as e:
         logger.exception("GET /api/users error")
@@ -459,7 +494,6 @@ def sse_stream():
         sse_clients.append(q)
 
     def generate():
-        # Initial heartbeat
         yield f"data: {json.dumps({'type': 'connected', 'timestamp': datetime.now().isoformat()})}\n\n"
         try:
             while True:
@@ -467,7 +501,6 @@ def sse_stream():
                     msg = q.get(timeout=25)
                     yield msg
                 except Exception:
-                    # Send keepalive
                     yield f"data: {json.dumps({'type': 'heartbeat', 'timestamp': datetime.now().isoformat()})}\n\n"
         except GeneratorExit:
             pass
@@ -476,8 +509,11 @@ def sse_stream():
                 if q in sse_clients:
                     sse_clients.remove(q)
 
-    return Response(generate(), mimetype="text/event-stream",
-                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return Response(
+        generate(),
+        mimetype="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    )
 
 
 # ══════════════════════════════════════════════════════
@@ -489,7 +525,7 @@ def telegram_webhook():
     try:
         data = request.get_json(force=True)
 
-if "message" in data:
+        if "message" in data:
             msg = data["message"]
             user_id = msg.get("from", {}).get("id", 0)
             text = msg.get("text", "")
@@ -497,7 +533,12 @@ if "message" in data:
             # Telegram /start reply
             if text.strip().lower() in ["/start", "/start@HomeHiveBuddyBot"]:
                 token = os.getenv("TELEGRAM_TOKEN")
-                requests.post(
+
+                if not token:
+                    logger.error("TELEGRAM_TOKEN is missing")
+                    return jsonify({"error": "TELEGRAM_TOKEN missing"}), 500
+
+                response = requests.post(
                     f"https://api.telegram.org/bot{token}/sendMessage",
                     json={
                         "chat_id": user_id,
@@ -505,6 +546,8 @@ if "message" in data:
                     },
                     timeout=10
                 )
+
+                logger.info("Telegram /start response: %s", response.text)
                 return jsonify({"status": "ok"})
 
             # Create ticket for maintenance messages
@@ -512,14 +555,31 @@ if "message" in data:
                 "broken", "leak", "fix", "issue", "not working", "repair"
             ]):
                 ticket_id = "T" + str(int(time.time()))[-6:]
-             
+
                 with get_tickets_conn() as conn:
                     conn.execute(
                         "INSERT INTO tickets (ticket_id, user_id, username, description, location, priority, status, created_at) VALUES (?,?,?,?,?,?,?,?)",
-                        (ticket_id, user_id, f"user_{user_id}", text, "Unknown", "P2", "Open", datetime.now().isoformat())
+                        (
+                            ticket_id,
+                            user_id,
+                            f"user_{user_id}",
+                            text,
+                            "Unknown",
+                            "P2",
+                            "Open",
+                            datetime.now().isoformat()
+                        )
                     )
                     conn.commit()
-                broadcast({"type": "new_ticket", "ticket": {"id": ticket_id, "description": text, "status": "Open"}})
+
+                broadcast({
+                    "type": "new_ticket",
+                    "ticket": {
+                        "id": ticket_id,
+                        "description": text,
+                        "status": "Open"
+                    }
+                })
 
         return jsonify({"status": "ok"})
 
