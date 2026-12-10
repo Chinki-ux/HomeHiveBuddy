@@ -489,24 +489,30 @@ def telegram_webhook():
     try:
         data = request.get_json(force=True)
 
-        if "message" in data:
-            msg     = data["message"]
+if "message" in data:
+            msg = data["message"]
             user_id = msg.get("from", {}).get("id", 0)
-            text    = msg.get("text", "")
-            if text.strip().lower() in ["/start", "/start@HomeHiveBuddyBot"]:
-    token = os.getenv("TELEGRAM_TOKEN")
-    requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={
-            "chat_id": user_id,
-            "text": "Welcome to HomeHive Buddy! 🏠"
-        },
-        timeout=10
-    )
-    return jsonify({"status": "ok"})
+            text = msg.get("text", "")
 
-            if text and any(kw in text.lower() for kw in ["broken", "leak", "fix", "issue", "not working", "repair"]):
+            # Telegram /start reply
+            if text.strip().lower() in ["/start", "/start@HomeHiveBuddyBot"]:
+                token = os.getenv("TELEGRAM_TOKEN")
+                requests.post(
+                    f"https://api.telegram.org/bot{token}/sendMessage",
+                    json={
+                        "chat_id": user_id,
+                        "text": "Welcome to HomeHive Buddy! 🏠\nHow can I help you today?"
+                    },
+                    timeout=10
+                )
+                return jsonify({"status": "ok"})
+
+            # Create ticket for maintenance messages
+            if text and any(kw in text.lower() for kw in [
+                "broken", "leak", "fix", "issue", "not working", "repair"
+            ]):
                 ticket_id = "T" + str(int(time.time()))[-6:]
+             
                 with get_tickets_conn() as conn:
                     conn.execute(
                         "INSERT INTO tickets (ticket_id, user_id, username, description, location, priority, status, created_at) VALUES (?,?,?,?,?,?,?,?)",
