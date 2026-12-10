@@ -13,6 +13,7 @@ import sqlite3
 import uuid
 import os
 import logging
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -492,6 +493,17 @@ def telegram_webhook():
             msg     = data["message"]
             user_id = msg.get("from", {}).get("id", 0)
             text    = msg.get("text", "")
+            if text.strip().lower() in ["/start", "/start@HomeHiveBuddyBot"]:
+    token = os.getenv("TELEGRAM_TOKEN")
+    requests.post(
+        f"https://api.telegram.org/bot{token}/sendMessage",
+        json={
+            "chat_id": user_id,
+            "text": "Welcome to HomeHive Buddy! 🏠"
+        },
+        timeout=10
+    )
+    return jsonify({"status": "ok"})
 
             if text and any(kw in text.lower() for kw in ["broken", "leak", "fix", "issue", "not working", "repair"]):
                 ticket_id = "T" + str(int(time.time()))[-6:]
